@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS users (
   gstin         VARCHAR(20)   NULL,          -- GST registration number
   address       TEXT          NULL,
   phone         VARCHAR(20)   NULL,
+  bank_name     VARCHAR(100)  NULL,
+  account_no    VARCHAR(50)   NULL,
+  ifsc          VARCHAR(20)   NULL,
+  upi_id        VARCHAR(100)  NULL,
   currency      CHAR(3)       NOT NULL DEFAULT 'INR',
   is_verified   TINYINT(1)    NOT NULL DEFAULT 0,
   refresh_token TEXT          NULL,
@@ -129,6 +133,7 @@ CREATE TABLE IF NOT EXISTS invoice_items (
   description   TEXT          NULL,
   quantity      DECIMAL(10,3) NOT NULL DEFAULT 1.000,
   unit          VARCHAR(50)   NOT NULL DEFAULT 'unit',
+  hsn_sac_code  VARCHAR(20)   NULL,
   unit_price    DECIMAL(12,2) NOT NULL,
   gst_rate      DECIMAL(5,2)  NOT NULL DEFAULT 0.00,
   gst_amount    DECIMAL(12,2) NOT NULL DEFAULT 0.00,

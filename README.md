@@ -40,6 +40,8 @@ npm run db:migrate
 npm run db:seed
 ```
 
+After pulling schema changes, run `npm run db:migrate` from the project root before starting the backend. The migration uses `DB_NAME` from `backend\.env`.
+
 Start the backend and frontend in separate terminals:
 
 ```powershell

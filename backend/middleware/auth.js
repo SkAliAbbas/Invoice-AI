@@ -2,15 +2,22 @@ const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 
 const authenticate = async (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ success: false, message: 'Access token required' });
+  }
+
+  let decoded;
   try {
-    const authHeader = req.headers['authorization'];
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({ success: false, message: 'Access token required' });
+    decoded = jwt.verify(authHeader.split(' ')[1], process.env.JWT_SECRET);
+  } catch (err) {
+    if (err.name === 'TokenExpiredError') {
+      return res.status(401).json({ success: false, message: 'Token expired' });
     }
+    return res.status(401).json({ success: false, message: 'Invalid token' });
+  }
 
-    const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
+  try {
     const [rows] = await pool.query(
       'SELECT id, name, email, business_name, gstin, address, phone, avatar_url, bank_name, account_no, ifsc, upi_id FROM users WHERE id = ?',
       [decoded.id]
@@ -21,12 +28,9 @@ const authenticate = async (req, res, next) => {
     }
 
     req.user = rows[0];
-    next();
+    return next();
   } catch (err) {
-    if (err.name === 'TokenExpiredError') {
-      return res.status(401).json({ success: false, message: 'Token expired' });
-    }
-    return res.status(401).json({ success: false, message: 'Invalid token' });
+    return next(err);
   }
 };
 

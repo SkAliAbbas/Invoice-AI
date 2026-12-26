@@ -47,7 +47,7 @@ const getDashboard = asyncHandler(async (req, res) => {
   // Top customers by revenue
   const [topCustomers] = await pool.query(
     `SELECT c.id, c.name, c.company,
-       COUNT(i.id) AS invoice_count,
+       COUNT(i.id) AS total_invoices,
        COALESCE(SUM(i.total_amount), 0) AS total_billed,
        COALESCE(SUM(i.amount_paid), 0) AS total_paid
      FROM customers c

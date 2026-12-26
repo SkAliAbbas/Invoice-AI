@@ -1,6 +1,6 @@
 # InvoiceAI Testing Checklist
 
-This checklist reflects the testing completed on **23 December 2026**. A feature being implemented does not mean its real provider or browser workflow has passed end-to-end testing.
+This checklist reflects the testing completed on **26 December 2026**. A feature being implemented does not mean its real provider or browser workflow has passed end-to-end testing.
 
 ## Covered and verified
 
@@ -13,8 +13,11 @@ This checklist reflects the testing completed on **23 December 2026**. A feature
 - [x] Frontend production build completed.
 - [x] Backend syntax checks completed for the changed server, route/controller, and voice service files.
 - [x] Automatic reminder cadence unit coverage: day 1/7/14, delayed scheduler behavior, and sent-slot deduplication.
+- [x] Browser workflow in a disposable MySQL database: register, add a customer with blank optional contact fields, add a catalog item, create a GST invoice, record partial and final payments, and verify paid status and dashboard totals.
+- [x] Verify invoice and payment dates remain correct in the UI, and generated PDF is served with `application/pdf`.
+- [x] Run the migration against a separately named disposable database and verify the required user-profile and invoice-item columns are present.
 
-Latest recorded results: **23 backend tests passed; frontend build passed**. The reports and recurring schedule list were also checked against the migrated local database. Vite emitted a bundle-size warning because the generated JavaScript chunk is over 500 kB.
+Latest recorded results: **26 backend tests passed; frontend production build passed; core invoice workflow and PDF delivery passed in the browser**. The original local database was not used for test writes. Vite emitted a bundle-size warning because the generated JavaScript chunk is over 500 kB.
 
 ## Implemented, but real workflow QA is still needed
 
@@ -27,7 +30,7 @@ Latest recorded results: **23 backend tests passed; frontend build passed**. The
 - [ ] Enable automatic reminders in a test environment; verify day 1/7/14 delivery, failed SMTP retry, and no sends for paid/draft invoices.
 - [ ] Create a recurring schedule from an invoice, verify the persisted template and tenant ownership, then pause/resume/delete it.
 - [ ] Run a due recurring schedule end to end; verify one invoice is generated, the sequence advances, and configured SMTP sends it. Also check behavior when SMTP is missing or delivery fails.
-- [ ] Exercise invoice, customer, product, payment, and report flows in the browser using a test account and database fixtures.
+- [ ] Exercise reports, recurring schedules, and broader invoice edge cases in the browser; the core customer, product, invoice, payment, dashboard, and PDF workflow has been checked in an isolated test database.
 - [ ] Check voice recording from a real microphone and confirm repeated recordings do not reuse old transcript data.
 - [ ] Check OCR against clean scans and varied messy handwriting; record field-level accuracy for customer, item, quantity, unit price, tax, and totals.
 - [ ] Check voice transcription and invoice field extraction across target languages, accents, code-switching, noise, pauses, decimals, and GST amounts.
