@@ -6,7 +6,6 @@ const { asyncHandler } = require('../middleware/errorHandler');
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-// ─── Helpers ─────────────────────────────────────────────────
 const generateTokens = (userId) => {
   const accessToken = jwt.sign(
     { id: userId },
@@ -21,7 +20,6 @@ const generateTokens = (userId) => {
   return { accessToken, refreshToken };
 };
 
-// ─── REGISTER ─────────────────────────────────────────────────
 const register = asyncHandler(async (req, res) => {
   const { name, email, password, business_name } = req.body;
 
@@ -38,7 +36,6 @@ const register = asyncHandler(async (req, res) => {
 
   const { accessToken, refreshToken } = generateTokens(result.insertId);
 
-  // Save refresh token
   await pool.query('UPDATE users SET refresh_token = ? WHERE id = ?', [refreshToken, result.insertId]);
 
   res.status(201).json({
@@ -52,7 +49,6 @@ const register = asyncHandler(async (req, res) => {
   });
 });
 
-// ─── LOGIN ────────────────────────────────────────────────────
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
@@ -92,7 +88,6 @@ const login = asyncHandler(async (req, res) => {
   });
 });
 
-// ─── GOOGLE OAUTH ─────────────────────────────────────────────
 const googleAuth = asyncHandler(async (req, res) => {
   const { id_token } = req.body;
 
@@ -109,7 +104,6 @@ const googleAuth = asyncHandler(async (req, res) => {
   let userId;
   if (rows.length) {
     userId = rows[0].id;
-    // Update google_id if linked via email
     await pool.query(
       'UPDATE users SET google_id = ?, avatar_url = ?, name = ? WHERE id = ?',
       [google_id, picture, name, userId]
@@ -137,7 +131,6 @@ const googleAuth = asyncHandler(async (req, res) => {
   });
 });
 
-// ─── REFRESH TOKEN ────────────────────────────────────────────
 const refreshToken = asyncHandler(async (req, res) => {
   const { refreshToken: token } = req.body;
   if (!token) return res.status(401).json({ success: false, message: 'Refresh token required' });
@@ -158,12 +151,10 @@ const refreshToken = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { accessToken, refreshToken: newRefresh } });
 });
 
-// ─── GET ME ───────────────────────────────────────────────────
 const getMe = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { user: req.user } });
 });
 
-// ─── UPDATE PROFILE ───────────────────────────────────────────
 const updateProfile = asyncHandler(async (req, res) => {
   const { name, business_name, gstin, address, phone, bank_name, account_no, ifsc, upi_id } = req.body;
   await pool.query(
@@ -175,7 +166,6 @@ const updateProfile = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Profile updated successfully' });
 });
 
-// ─── LOGOUT ───────────────────────────────────────────────────
 const logout = asyncHandler(async (req, res) => {
   await pool.query('UPDATE users SET refresh_token = NULL WHERE id = ?', [req.user.id]);
   res.json({ success: true, message: 'Logged out successfully' });

@@ -87,7 +87,6 @@ export default function ProductsPage() {
     setTimeout(() => setActionSuccess(''), 4500);
   };
 
-  // ── Manual Product Modal ───────────────────────────────────────
   const handleOpenAdd = () => {
     setEditingProduct(null);
     setFormData({
@@ -160,7 +159,6 @@ export default function ProductsPage() {
     }
   };
 
-  // ── Excel / CSV Import Handling ─────────────────────────────────
   const handleOpenExcelModal = () => {
     setExcelFile(null);
     setParsedRows([]);

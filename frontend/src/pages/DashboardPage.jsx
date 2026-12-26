@@ -6,7 +6,6 @@ import SectionCard from '../components/SectionCard';
 import AIWidget from '../components/AIWidget';
 import { dashboardService } from '../services';
 
-// ─── Clean SaaS KPI Card ───────────────────────────────────────
 const KPI = ({ title, value, change, icon: Icon }) => (
   <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-xs">
     <div className="flex items-start justify-between">
@@ -32,7 +31,6 @@ const KPI = ({ title, value, change, icon: Icon }) => (
   </div>
 );
 
-// ─── Subtle Status Badge ───────────────────────────────────────
 const StatusBadge = ({ status }) => {
   const styles = {
     paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -48,7 +46,6 @@ const StatusBadge = ({ status }) => {
   );
 };
 
-// ─── Skeleton Loading ──────────────────────────────────────────
 const Skeleton = ({ className = '' }) => (
   <div className={`animate-pulse rounded-md bg-gray-200/70 ${className}`} />
 );

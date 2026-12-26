@@ -22,7 +22,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Explicit input styling for clean, readable forms */
 input, textarea, select {
   color: #111827;
   font-family: inherit;
@@ -37,18 +36,15 @@ input:focus, textarea:focus, select:focus {
   outline: none;
 }
 
-/* Crisp tables */
 table {
   border-collapse: collapse;
 }
 
-/* Clean text selection */
 ::selection {
   background-color: rgba(37, 99, 235, 0.15);
   color: #1e40af;
 }
 
-/* Scrollbar polish */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

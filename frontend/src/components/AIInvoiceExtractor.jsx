@@ -24,7 +24,6 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
   const isListeningRef = useRef(false);
   const lastFinalTranscriptRef = useRef('');
 
-  // Initialize Web Speech API with Continuous Recognition
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
@@ -44,8 +43,7 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
             if (!transcript) continue;
             (result.isFinal ? finalTranscript : interimTranscript).push(transcript);
           }
-          // SpeechRecognition repeats earlier final results in event.results. Rebuild from
-          // the full result list instead of appending, which avoids duplicate words.
+          // Rebuild the transcript because the browser may repeat earlier results.
           lastFinalTranscriptRef.current = finalTranscript.join(' ');
           const fullText = `${lastFinalTranscriptRef.current} ${interimTranscript.join(' ')}`.trim();
           if (fullText) {
@@ -58,7 +56,6 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
             try {
               recognition.start();
             } catch (err) {
-              // Retry shortly if browser needs a moment
               setTimeout(() => {
                 if (isListeningRef.current) {
                   try {
@@ -75,7 +72,7 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
         };
 
         recognition.onerror = (err) => {
-          // Do not cut off on pause/no-speech!
+          // Ignore pauses so they don't stop recording.
           if (err.error === 'no-speech' || err.error === 'aborted') {
             return;
           }
@@ -113,7 +110,6 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
     }
   }, []);
 
-  // ─── Stop Listening And Optionally Auto-Extract ───
   const stopListening = (autoExtract = false) => {
     const usingRecorder = mediaRecorderRef.current?.state === 'recording';
     isListeningRef.current = false;
@@ -143,7 +139,6 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
     }
   };
 
-  // ─── Toggle Live Microphone Recording ───
   const toggleListening = () => {
     setErrorMsg('');
     setStatusMsg('');
@@ -153,8 +148,7 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
       return;
     }
 
-    // Always send recorded audio to the backend ASR provider so browser-specific
-    // Web Speech behavior cannot bypass Groq Whisper or change transcription quality.
+    // Recorded audio is transcribed by the backend.
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       let recordingStream = null;
       navigator.mediaDevices.getUserMedia({ audio: true })
@@ -204,7 +198,6 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
     }
   };
 
-  // ─── Send Recorded Audio Blob to Backend ───
   const handleSendAudioRecording = async (blob) => {
     try {
       setExtracting(true);
@@ -236,7 +229,6 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
     }
   };
 
-  // Sample prompts help reviewers try parsing without pretending to capture microphone audio.
   const loadSamplePrompt = (phrase) => {
     if (isListening || extracting) return;
     setErrorMsg('');
@@ -244,7 +236,6 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
     setTextPrompt(phrase);
   };
 
-  // ─── Extract text with specific phrase ───
   const handleExtractTextWithPhrase = async (phraseToExtract) => {
     try {
       setExtracting(true);
@@ -267,7 +258,6 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
     }
   };
 
-  // ─── Handle Text / Voice NLP Extraction Form Submit ───
   const handleExtractText = async (e) => {
     if (e) e.preventDefault();
     if (!textPrompt.trim()) {
@@ -277,7 +267,6 @@ export default function AIInvoiceExtractor({ onExtracted, existingCustomers = []
     await handleExtractTextWithPhrase(textPrompt.trim());
   };
 
-  // ─── Drag & Drop / File Upload ───
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();

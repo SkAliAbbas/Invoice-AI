@@ -18,7 +18,6 @@ const parseInvoice = asyncHandler(async (req, res) => {
     });
   }
 
-  // Get user's existing customer names for better entity recognition
   const [customers] = await pool.query(
     'SELECT id, name, email, phone, company, gstin, address, city, state, pincode FROM customers WHERE user_id = ? ORDER BY name ASC',
     [req.user.id]
@@ -26,7 +25,6 @@ const parseInvoice = asyncHandler(async (req, res) => {
 
   const parsed = await aiService.parseInvoiceTextWithGemini(text.trim(), customers);
 
-  // If parsed customer matches an existing one, attach customer_id and data
   let matchedCustomer = parsed.matched_customer || null;
   if (!matchedCustomer && parsed.customer_name) {
     const target = parsed.customer_name.toLowerCase();
@@ -135,19 +133,16 @@ const transcribeVoice = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/ai/insights
- * Returns real proactive AI financial insights for the logged in user
  */
 const getInsights = asyncHandler(async (req, res) => {
   const userId = req.user.id;
   const now = Date.now();
 
-  // Check 1-hour cache
   const cached = insightsCache.get(userId);
   if (cached && now - cached.timestamp < 60 * 60 * 1000) {
     return res.json({ success: true, data: cached.insights });
   }
 
-  // Fetch real financial metrics
   const [[revenueRow]] = await pool.query(
     'SELECT COALESCE(SUM(total_amount), 0) AS total_revenue, COUNT(*) AS total_invoices FROM invoices WHERE user_id = ?',
     [userId]

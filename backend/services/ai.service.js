@@ -10,7 +10,6 @@ const getClient = () => {
   return genAIClient;
 };
 
-// ─── Smart Heuristic Parser (Fallback & High-Accuracy NLP Engine) ───
 const heuristicParseInvoiceText = (text, userCustomers = []) => {
   const clean = text.trim();
   const lower = clean.toLowerCase();
@@ -186,7 +185,6 @@ const heuristicParseInvoiceText = (text, userCustomers = []) => {
   };
 };
 
-// ─── Gemini Structured NLP Invoice Parser ───
 const parseInvoiceTextWithGemini = async (text, userCustomers = []) => {
   const client = getClient();
   if (!client) {
@@ -278,7 +276,6 @@ Only return pure JSON without markdown backticks or extra commentary.
   }
 };
 
-// ─── Gemini Multimodal OCR Image / Document Extractor ───
 const extractInvoiceFromImage = async (fileBuffer, mimeType = 'image/jpeg', userCustomers = []) => {
   const client = getClient();
   if (!client) {
@@ -396,7 +393,6 @@ Return ONLY valid JSON without extra text or markdown formatting.
   }
 };
 
-// ─── AI Proactive Dashboard Insights Generator ───
 const generateDashboardInsights = async (dashboardStats, user) => {
   const { total_revenue = 0, total_invoices = 0, pending_count = 0, overdue_amount = 0, recent_invoices = [] } = dashboardStats;
 
@@ -465,7 +461,6 @@ Return strictly a JSON array of strings: ["insight 1", "insight 2", "insight 3"]
   return algorithmicInsights;
 };
 
-// ─── Real AI Chat with Business Context ───
 const chatWithBusinessContext = async (message, history = [], businessContext = {}) => {
   const client = getClient();
 
@@ -546,7 +541,6 @@ Always format currency in INR (₹) with Indian number format. Reference CGST/SG
   }
 };
 
-// ─── Groq Whisper Audio Transcription + Invoice Extraction ───
 const transcribeAndExtractVoice = async (audioBuffer, mimeType = 'audio/webm', userCustomers = []) => {
   const groqApiKey = process.env.GROQ_API_KEY;
   if (!groqApiKey) {
