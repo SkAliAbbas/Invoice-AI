@@ -1,0 +1,15 @@
+{
+  "name": "invoiceai-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "InvoiceAI - AI-driven micro-SME Invoicing Platform",
+  "scripts": {
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "db:seed": "npm --prefix backend run db:seed",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:ngrok": "ngrok http 5001 --log=stdout",
+    "build": "npm --prefix frontend run build"
+  }
+}
